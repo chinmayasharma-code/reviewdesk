@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReviewDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0E0E0E;--ink2:#444;--ink3:#888;--ink4:#bbb;
+  --paper:#FAF8F4;--paper2:#F2EFE9;--paper3:#E8E3DA;--paper4:#DDD8CE;
+  --green:#1A5C3A;--green2:#2A7A50;--green-bg:#EBF5EE;--green-bd:#A8D8BA;
+  --red:#A82A2A;--red-bg:#F9ECEC;
+  --amber:#8A5000;--amber-bg:#FDF3E3;
+  --slack:#4A154B;--slack-bg:#F5EBF5;
+  --font-d:'DM Serif Display',Georgia,serif;
+  --font-s:'DM Sans',system-ui,sans-serif;
+  --r:6px;--r-lg:12px;--r-xl:18px;
+  --sh:0 1px 2px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.05);
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-s);font-size:14px;line-height:1.6;min-height:100vh}
+h1,h2,h3{font-family:var(--font-d);line-height:1.15}
+button{font-family:var(--font-s);cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:var(--font-s);font-size:14px;color:var(--ink);background:transparent}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--paper4);border-radius:3px}
+
+/* ── APP ── */
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--ink);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:20}
+.sb-top{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{display:flex;align-items:center;gap:9px}
+.sb-mark{width:26px;height:26px;background:var(--green);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-title{font-family:var(--font-d);font-size:15px;color:#fff;letter-spacing:.01em}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+.nav-sec{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.1em;padding:10px 8px 4px;font-family:var(--font-s);font-weight:600}
+.nav-it{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);font-size:13px;color:rgba(255,255,255,.55);cursor:pointer;transition:all .12s;margin-bottom:1px;white-space:nowrap;overflow:hidden}
+.nav-it:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-it.on{color:#fff;background:rgba(255,255,255,.1)}
+.nav-ico{width:15px;text-align:center;flex-shrink:0;font-size:12px}
+.nav-badge{margin-left:auto;background:var(--green);color:#fff;font-size:9px;font-weight:600;padding:1px 6px;border-radius:20px}
+.nav-badge.r{background:var(--red)}
+.sb-bot{padding:10px 8px;border-top:1px solid rgba(255,255,255,.08)}
+.user-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);background:rgba(255,255,255,.05)}
+.u-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;font-family:var(--font-d)}
+.u-name{font-size:12px;color:#fff;font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-role{font-size:10px;color:rgba(255,255,255,.35)}
+.change-u{font-size:10px;color:rgba(255,255,255,.3);cursor:pointer;flex-shrink:0;transition:color .12s}
+.change-u:hover{color:rgba(255,255,255,.7)}
+
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.topbar{padding:13px 24px;border-bottom:1px solid var(--paper3);background:var(--paper);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between}
+.tb-h{font-family:var(--font-d);font-size:18px;color:var(--ink)}
+.tb-s{font-size:11px;color:var(--ink3);margin-top:1px}
+.page{padding:22px 24px;flex:1}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:500;transition:all .12s;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-s)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#333}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--paper4)}
+.btn-ghost:hover{border-color:var(--ink4);background:var(--paper2)}
+.btn-slack{background:var(--slack);color:#fff}
+.btn-slack:hover{opacity:.88}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:var(--green2)}
+
+/* ── LOGIN ── */
+.login-wrap{min-height:100vh;display:flex;background:var(--paper)}
+.login-left{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:var(--ink);position:relative;overflow:hidden}
+.ll-deco{position:absolute;inset:0;pointer-events:none}
+.ll-circle{position:absolute;border-radius:50%;background:var(--green);opacity:.15}
+.ll-content{position:relative;z-index:1;max-width:340px}
+.ll-mark{width:40px;height:40px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.ll-title{font-family:var(--font-d);font-size:38px;color:#fff;line-height:1.1;margin-bottom:14px}
+.ll-title em{font-style:italic;color:rgba(255,255,255,.5)}
+.ll-desc{font-size:13px;color:rgba(255,255,255,.45);line-height:1.8}
+.login-right{width:420px;display:flex;align-items:center;justify-content:center;padding:40px}
+.login-card{width:100%}
+.lc-h{font-family:var(--font-d);font-size:26px;color:var(--ink);margin-bottom:4px}
+.lc-s{font-size:13px;color:var(--ink3);margin-bottom:28px;line-height:1.7}
+.lfield{margin-bottom:16px}
+.lfield label{display:block;font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.lfield input,.lfield select{width:100%;padding:10px 13px;background:var(--paper2);border:1px solid var(--paper4);border-radius:var(--r);outline:none;transition:border .12s;color:var(--ink);font-size:14px}
+.lfield input:focus,.lfield select:focus{border-color:var(--green);background:#fff}
+.lfield select option{background:#fff}
+.login-err{font-size:12px;color:var(--red);background:var(--red-bg);padding:8px 12px;border-radius:var(--r);margin-bottom:12px}
+.login-note{font-size:11px;color:var(--ink3);text-align:center;margin-top:12px;line-height:1.7}
+.admin-link{text-align:center;margin-top:16px}
+.admin-link a{font-size:11px;color:var(--ink3)}
+.admin-link a:hover{color:var(--green)}
+
+/* ── SETUP ── */
+.setup-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--paper);padding:20px}
+.setup-card{width:500px;background:#fff;border:1px solid var(--paper3);border-radius:var(--r-xl);padding:34px;box-shadow:var(--sh)}
+.setup-card h2{font-family:var(--font-d);font-size:22px;margin-bottom:4px}
+.setup-card>p{font-size:13px;color:var(--ink3);margin-bottom:22px;line-height:1.75}
+.slack-box{background:var(--slack-bg);border:1px solid rgba(74,21,75,.15);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:18px}
+.slack-box p{font-size:12px;color:#3A0F3B;line-height:1.85}
+.slack-box a{color:var(--slack)}
+.slack-box code{background:rgba(74,21,75,.1);padding:1px 5px;border-radius:3px;font-size:11px}
+.sfield{margin-bottom:12px}
+.sfield label{display:block;font-size:10px;font-weight:600;color:var(--ink3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.sfield input{width:100%;padding:9px 12px;background:var(--paper2);border:1px solid var(--paper4);border-radius:var(--r);outline:none;transition:border .12s;color:var(--ink);font-size:13px}
+.sfield input:focus{border-color:var(--green);background:#fff}
+.sfield-hint{font-size:11px;color:var(--ink3);margin-top:3px}
+.setup-footer{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-lg);padding:15px 17px;box-shadow:var(--sh)}
+.stat-v{font-family:var(--font-d);font-size:30px;line-height:1;color:var(--ink)}
+.stat-l{font-size:11px;color:var(--ink3);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.stat.hi .stat-v{color:var(--green)}
+
+/* ── FILTER ── */
+.filter-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.f-btn{padding:5px 13px;border-radius:20px;font-size:12px;border:1px solid var(--paper4);color:var(--ink3);cursor:pointer;background:transparent;font-family:var(--font-s);transition:all .12s}
+.f-btn:hover{border-color:var(--ink4);color:var(--ink)}
+.f-btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ── CARDS ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:13px}
+.rcard{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-lg);padding:16px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}
+.rcard:hover{border-color:var(--paper4);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.rcard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.chip-link{background:#EBF0FB;color:#1A4FA0}
+.chip-doc{background:var(--green-bg);color:var(--green)}
+.chip-desc{background:var(--amber-bg);color:var(--amber)}
+.prio-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.pd-low{background:#3A7D2C}.pd-medium{background:var(--amber)}.pd-high{background:var(--red);box-shadow:0 0 5px rgba(168,42,42,.3)}
+.rcard-title{font-family:var(--font-d);font-size:16px;margin-bottom:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rcard-snip{font-size:12px;color:var(--ink3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;line-height:1.6}
+.rcard-foot{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3)}
+.r-av{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:600;flex-shrink:0;font-family:var(--font-d)}
+.dot3{width:3px;height:3px;border-radius:50%;background:var(--paper4)}
+.cmt-ct{margin-left:auto;display:flex;align-items:center;gap:3px}
+.empty{text-align:center;padding:56px 20px}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-h{font-family:var(--font-d);font-size:20px;color:var(--ink2);margin-bottom:4px}
+.empty-s{font-size:13px;color:var(--ink3)}
+
+/* ── NEW REVIEW ── */
+.nr-wrap{max-width:660px}
+.panel{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-lg);padding:20px;margin-bottom:14px;box-shadow:var(--sh)}
+.panel-h{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.ttabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.ttab{padding:7px 16px;font-size:13px;border:1px solid var(--paper4);border-radius:30px;cursor:pointer;background:transparent;color:var(--ink3);transition:all .12s;font-family:var(--font-s)}
+.ttab:hover{border-color:var(--ink4);color:var(--ink)}
+.ttab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field textarea{width:100%;padding:9px 12px;background:var(--paper2);border:1px solid var(--paper4);border-radius:var(--r);outline:none;transition:border .12s;color:var(--ink)}
+.field input:focus,.field textarea:focus{border-color:var(--green);background:#fff}
+.field textarea{resize:vertical;min-height:85px;line-height:1.6}
+.upload-zone{border:1.5px dashed var(--paper4);border-radius:var(--r-lg);padding:28px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover{border-color:var(--green-bd);background:var(--green-bg)}
+.uz-ico{font-size:26px;margin-bottom:8px}
+.uz-t{font-size:13px;color:var(--ink3)}
+.uz-s{font-size:11px;color:var(--ink4);margin-top:2px}
+.file-chip{display:inline-flex;align-items:center;gap:7px;background:var(--paper2);border:1px solid var(--paper4);border-radius:30px;padding:6px 13px;font-size:12px;color:var(--ink3);margin-top:10px}
+.file-chip button{color:var(--red);font-size:14px;line-height:1;margin-left:3px}
+.prio-row{display:flex;gap:8px}
+.pbtn{flex:1;padding:9px;font-size:12px;border:1px solid var(--paper4);border-radius:var(--r);cursor:pointer;background:var(--paper2);color:var(--ink3);transition:all .12s;font-family:var(--font-s);display:flex;align-items:center;justify-content:center;gap:5px}
+.pbtn:hover{border-color:var(--ink4);color:var(--ink)}
+.pbtn.p-low{background:#EEF7EA;color:#3A7D2C;border-color:#B8DEBA}
+.pbtn.p-medium{background:var(--amber-bg);color:var(--amber);border-color:#DDB870}
+.pbtn.p-high{background:var(--red-bg);color:var(--red);border-color:#DBA8A8}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}
+.tm{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--paper4);border-radius:var(--r);cursor:pointer;transition:all .12s;background:var(--paper2)}
+.tm:hover{border-color:var(--ink4)}
+.tm.on{border-color:var(--green-bd);background:var(--green-bg)}
+.tm.on .tm-name{color:var(--green)}
+.tm-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;flex-shrink:0;font-family:var(--font-d)}
+.tm-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tm-role{font-size:10px;color:var(--ink3)}
+.tm-chk{color:var(--green);font-size:11px;flex-shrink:0}
+.sel-all{font-size:11px;color:var(--ink3);cursor:pointer;margin-top:8px;display:inline-flex;align-items:center;gap:3px}
+.sel-all:hover{color:var(--green)}
+.act-row{display:flex;gap:9px;padding-top:2px}
+.loading-team{font-size:12px;color:var(--ink3);font-style:italic;padding:8px 0;display:flex;align-items:center;gap:6px}
+
+/* ── DETAIL ── */
+.back{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);cursor:pointer;margin-bottom:16px;transition:color .12s;font-weight:500}
+.back:hover{color:var(--green)}
+.detail-grid{display:grid;grid-template-columns:1fr 310px;gap:16px;align-items:start}
+.viewer{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh)}
+.v-head{padding:20px 22px;border-bottom:1px solid var(--paper3)}
+.v-title{font-family:var(--font-d);font-size:22px;margin-bottom:8px;line-height:1.25}
+.v-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink3);flex-wrap:wrap}
+.v-body{padding:20px 22px}
+.link-card{display:flex;align-items:center;gap:10px;background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:14px;text-decoration:none;transition:border .12s}
+.link-card:hover{border-color:#A0B8E8}
+.link-url{font-size:12px;color:#1A4FA0;word-break:break-all;line-height:1.5}
+.desc-body{font-size:14px;line-height:1.85;color:var(--ink2);white-space:pre-wrap}
+.img-prev{max-width:100%;border-radius:var(--r-lg);border:1px solid var(--paper3)}
+.pdf-wrap{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--paper3)}
+.pdf-bar{display:flex;align-items:center;padding:8px 13px;background:var(--paper2);border-bottom:1px solid var(--paper3);font-size:12px;color:var(--ink3);gap:7px}
+.pdf-pages{max-height:480px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--paper3)}
+.pdf-pages canvas{max-width:100%;border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.doc-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;color:var(--ink3);gap:6px}
+
+/* ── COMMENTS ── */
+.cmts-panel{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-xl);padding:17px;box-shadow:var(--sh);position:sticky;top:66px;max-height:calc(100vh - 86px);display:flex;flex-direction:column;overflow:hidden}
+.cp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-shrink:0}
+.cp-title{font-family:var(--font-d);font-size:17px}
+.cp-ct{font-size:11px;color:var(--ink3);background:var(--paper2);border:1px solid var(--paper3);padding:1px 8px;border-radius:20px}
+.cmts-list{flex:1;overflow-y:auto;margin:0 -3px;padding:0 3px}
+.cmt{padding:10px 0;border-bottom:1px solid var(--paper3)}
+.cmt:last-child{border-bottom:none}
+.cmt-head{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.cmt-author{font-size:12px;font-weight:500}
+.cmt-time{font-size:10px;color:var(--ink3);margin-left:auto}
+.cmt-text{font-size:13px;color:var(--ink2);line-height:1.65}
+.no-cmts{text-align:center;padding:22px;color:var(--ink3);font-size:12px}
+.composer{flex-shrink:0;margin-top:11px;padding-top:11px;border-top:1px solid var(--paper3)}
+.composer textarea{width:100%;padding:8px 11px;background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--r-lg);font-size:13px;resize:none;outline:none;transition:border .12s;color:var(--ink);line-height:1.6;height:66px;font-family:var(--font-s)}
+.composer textarea:focus{border-color:var(--green);background:#fff}
+.composer-foot{display:flex;justify-content:flex-end;margin-top:7px}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(14,14,14,.5);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-xl);padding:26px;width:460px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.modal-h{font-family:var(--font-d);font-size:20px;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--ink3);margin-bottom:16px;line-height:1.6}
+.slack-prev{background:var(--slack-bg);border:1px solid rgba(74,21,75,.12);border-radius:var(--r-lg);padding:13px 14px;font-size:12px;color:#3A0F3B;line-height:1.9;margin-bottom:14px}
+.slack-prev strong{font-weight:600}
+.chk-list{display:flex;flex-direction:column;gap:6px}
+.ci{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--paper4);border-radius:var(--r);cursor:pointer;transition:all .12s}
+.ci:hover{border-color:var(--ink4)}
+.ci.on{border-color:var(--green-bd);background:var(--green-bg)}
+.ci-chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--paper4);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .12s}
+.ci.on .ci-chk{background:var(--green);border-color:var(--green);color:#fff}
+.ci-role{font-size:10px;color:var(--ink3);margin-left:auto}
+.modal-footer{display:flex;gap:9px;margin-top:16px}
+.status{display:flex;align-items:flex-start;gap:6px;font-size:12px;padding:10px 12px;border-radius:var(--r);margin-top:10px;white-space:pre-wrap;line-height:1.6}
+.s-ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.s-err{background:var(--red-bg);color:var(--red);border:1px solid #DBA8A8}
+.s-info{background:#EBF0FB;color:#1A4FA0;border:1px solid #A8C0E8}
+.s-warn{background:var(--amber-bg);color:var(--amber);border:1px solid #DDB870}
+
+/* ── COLOR AVATAR COLORS ── */
+.av-colors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.av-c{width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .12s;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent}
+.av-c.on{border-color:var(--ink);color:var(--ink)}
+.av-c:hover{transform:scale(1.1)}
+
+@media(max-width:820px){
+  .sidebar{width:52px}
+  .sb-title,.sb-sub,.nav-it>span:last-child,.nav-sec,.u-name,.u-role,.change-u{display:none}
+  .main{margin-left:52px}
+  .detail-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .page{padding:14px}
+  .topbar{padding:12px 14px}
+  .login-left{display:none}
+  .login-right{width:100%}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// ── AVATAR PALETTE ────────────────────────────────────────────────
+const PAL = [
+  '#1A5C3A','#1A4FA0','#7B2D8B','#96550A','#A82A2A',
+  '#0A6B6B','#2D4A8A','#6B3A1D','#4A5C1A','#8A1D4A',
+];
+
+// ── HARDCODED TEAM ────────────────────────────────────────────────
+const TEAM = [
+  { name:'Chinmaya Sharma',   email:'chinmaya.sharma@treebo.com',   colorIdx:0 },
+  { name:'Nitin Pande',       email:'nitin.pande@treebo.com',       colorIdx:1 },
+  { name:'Sushant Jain',      email:'sushant.jain@treebo.com',      colorIdx:2 },
+  { name:'Rashmi Tidke',      email:'rashmi.tidke@treebo.com',      colorIdx:3 },
+  { name:'Binil Joseph',      email:'binil.joseph@treebo.com',      colorIdx:4 },
+  { name:'Poornima Acharya',  email:'poornima.acharya@treebo.com',  colorIdx:5 },
+  { name:'Raghav Khandelwal', email:'raghav.khandelwal@treebo.com', colorIdx:6 },
+  { name:'Jensen Jack',       email:'jensen.jack@treebo.com',       colorIdx:7 },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────
+let S = {
+  view: 'login',
+  user: null,
+  reviews: [], comments: {},
+  teamMembers: [],       // [{name, role, colorIdx}] loaded from Slack
+  teamLoading: false,
+  filter: 'all',
+  detail: null,
+  newType: 'link', newFile: null, newFileData: null, priority: 'medium',
+  selNotify: new Set(),
+  modal: null, selModal: new Set(), notifyStatus: '',
+  commentDraft: '',
+  loginErr: '',
+  cfg: { slackWebhook: '', slackChannel: 'product-reviews' },
+  selectedColorIdx: 0,
+};
+
+// ── DB ────────────────────────────────────────────────────────────
+const DB = {
+  g: k => { try { return JSON.parse(localStorage.getItem('rd4_' + k)) } catch { return null } },
+  s: (k, v) => localStorage.setItem('rd4_' + k, JSON.stringify(v)),
+};
+
+function boot() {
+  S.reviews     = DB.g('reviews')  || [];
+  S.comments    = DB.g('comments') || {};
+  S.teamMembers = TEAM; // always the full hardcoded team
+  const cfg = DB.g('cfg'); if (cfg) S.cfg = { ...S.cfg, ...cfg };
+  const sess = DB.g('sess');
+  if (sess) { S.user = sess; S.view = 'dashboard'; }
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function ts(d) {
+  const m = Math.floor((Date.now() - new Date(d)) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + 'm ago';
+  if (m < 1440) return Math.floor(m / 60) + 'h ago';
+  return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+function ini(n) { return (n || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+function avEl(name, colorIdx, sz = 24) {
+  const bg = PAL[colorIdx % PAL.length];
+  const fs = Math.max(7, sz / 3) | 0;
+  return `<div class="r-av" style="width:${sz}px;height:${sz}px;background:${bg};color:#fff;font-size:${fs}px">${ini(name)}</div>`;
+}
+function val(id) { return (document.getElementById(id) || {}).value?.trim() || ''; }
+function set(p) { Object.assign(S, p); render(); }
+
+// ── SLACK API ─────────────────────────────────────────────────────
+async function slackPost(channel, text) {
+  const webhook = S.cfg.slackWebhook;
+  if (!webhook) return { ok: false, error: 'no_webhook' };
+  try {
+    // Call our Netlify function which proxies to Slack server-side (no CORS)
+    const res = await fetch('/.netlify/functions/slack', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ webhookUrl: webhook, text }),
+    });
+    const data = await res.json();
+    return data;
+  } catch { return { ok: false, error: 'network_error' }; }
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────
+function doLogin() {
+  const email = val('l-pick');
+  if (!email) { set({ loginErr: 'Please select your name.' }); return; }
+  const member = TEAM.find(t => t.email === email);
+  if (!member) { set({ loginErr: 'Something went wrong, please try again.' }); return; }
+  const user = { ...member };
+  DB.s('sess', user);
+  S.user = user;
+  S.teamMembers = TEAM;
+  S.view = 'dashboard';
+  render();
+}
+
+// ── CONFIG ───────────────────────────────────────────────────────
+function saveCfg() {
+  const cfg = {
+    slackWebhook: val('c-tok'),
+    slackChannel: val('c-chn') || 'product-reviews',
+  };
+  DB.s('cfg', cfg); S.cfg = cfg;
+  set({ view: S.user ? 'dashboard' : 'login' });
+}
+
+// ── REVIEWS ──────────────────────────────────────────────────────
+function submitReview() {
+  const type = S.newType;
+  let title = '', content = '', link = '', fileName = '';
+  if (type === 'link') {
+    link = val('nr-url'); title = val('nr-title') || link; content = val('nr-ctx');
+    if (!link) { alert('Enter a URL'); return; }
+  } else if (type === 'doc') {
+    fileName = S.newFile?.name || ''; title = val('nr-dtitle') || fileName || 'Untitled';
+    content = val('nr-ctx');
+    if (!fileName && !title) { alert('Upload a file'); return; }
+  } else {
+    title = val('nr-wtitle'); content = val('nr-wbody');
+    if (!title && !content) { alert('Add content'); return; }
+    title = title || 'Untitled';
+  }
+  const r = {
+    id: Date.now(), type, title, content, link: link || null,
+    fileName: fileName || null, fileData: S.newFileData || null, fileMime: S.newFile?.type || null,
+    priority: S.priority,
+    authorName: S.user.name, authorRole: S.user.role, authorColor: S.user.colorIdx,
+    createdAt: new Date().toISOString(),
+  };
+  const reviews = [r, ...S.reviews];
+  DB.s('reviews', reviews); S.reviews = reviews;
+  if (S.selNotify.size > 0) {
+    set({ view: 'dashboard', modal: r, selModal: new Set(S.selNotify), notifyStatus: '', newType: 'link', priority: 'medium', selNotify: new Set(), newFile: null, newFileData: null });
+  } else {
+    set({ view: 'dashboard', newType: 'link', priority: 'medium', selNotify: new Set(), newFile: null, newFileData: null });
+  }
+}
+
+// ── FILE ─────────────────────────────────────────────────────────
+function onFile(input) {
+  const f = input.files[0]; if (!f) return;
+  if (f.type.startsWith('image/') || f.type === 'application/pdf') {
+    const r = new FileReader();
+    r.onload = e => set({ newFile: f, newFileData: e.target.result });
+    r.readAsDataURL(f);
+  } else { set({ newFile: f, newFileData: null }); }
+}
+
+// ── COMMENTS ─────────────────────────────────────────────────────
+function postCmt(reviewId) {
+  const text = S.commentDraft.trim(); if (!text) return;
+  const c = { id: Date.now(), authorName: S.user.name, authorColor: S.user.colorIdx, text, createdAt: new Date().toISOString() };
+  const comments = { ...S.comments, [reviewId]: [...(S.comments[reviewId] || []), c] };
+  DB.s('comments', comments); set({ comments, commentDraft: '' });
+}
+
+// ── SLACK NOTIFY ─────────────────────────────────────────────────
+function openNotify(r) {
+  const others = S.teamMembers.filter(u => u.email !== S.user?.email);
+  set({ modal: r, selModal: new Set(others.map(u => u.email)), notifyStatus: '' });
+}
+
+async function sendSlack() {
+  if (!S.selModal.size) { set({ notifyStatus: 'err:Select at least one person.' }); return; }
+  const r = S.modal;
+  const channel = S.cfg.slackChannel || 'product-reviews';
+  const targets = [...S.selModal].map(email => S.teamMembers.find(u => u.email === email) || { name: email, email });
+  const nameList = targets.map(t => `*${t.name}*`).join(', ');
+  const prioEmoji = { low: '🟢', medium: '🟡', high: '🔴' }[r.priority];
+
+  const text = [
+    `📋 *New post* from *${r.authorName}*`,
+    `*${r.title}*`,
+    r.link     ? `🔗 ${r.link}`          : null,
+    r.fileName ? `📄 ${r.fileName}`      : null,
+    r.content  ? `> ${r.content.split('\n').join('\n> ')}` : null,
+    `${prioEmoji} Priority: ${r.priority}`,
+    ``,
+    `👋 Notifying: ${nameList}`,
+    `<${window.location.href}|Open ReviewDesk →>`,
+  ].filter(l => l !== null).join('\n');
+
+  if (!S.cfg.slackWebhook) {
+    set({ notifyStatus: `warn:No Slack webhook set — go to ⚙ Settings to add one.\n\nPreview:\n\n${text.replace(/\*/g, '')}` });
+    return;
+  }
+  set({ notifyStatus: 'info:Posting to Slack…' });
+  const data = await slackPost(channel, text);
+  if (data.ok) {
+    set({ notifyStatus: `ok:Posted to #${channel}!\nNotified: ${targets.map(t=>t.name).join(', ')}` });
+  } else {
+    set({ notifyStatus: `err:Slack error: ${data.error}` });
+  }
+}
+
+// ── TOGGLES ──────────────────────────────────────────────────────
+function togNotify(email) { const s = new Set(S.selNotify); s.has(email) ? s.delete(email) : s.add(email); set({ selNotify: s }); }
+function togModal(email)  { const s = new Set(S.selModal);  s.has(email) ? s.delete(email) : s.add(email); set({ selModal: s });  }
+function selAll() {
+  const others = S.teamMembers.filter(u => u.email !== S.user?.email).map(u => u.email);
+  set({ selNotify: S.selNotify.size === others.length ? new Set() : new Set(others) });
+}
+function pickColor(idx) {
+  S.selectedColorIdx = idx;
+  document.querySelectorAll('.av-c').forEach((el, i) => {
+    el.classList.toggle('on', i === idx);
+    el.textContent = i === idx ? '✓' : '';
+    el.style.color = i === idx ? '#fff' : 'transparent';
+  });
+}
+
+// ── RENDER ───────────────────────────────────────────────────────
+function render() { document.getElementById('root').innerHTML = buildPage(); afterRender(); }
+
+function buildPage() {
+  if (S.view === 'login')  return loginPage();
+  if (S.view === 'setup')  return setupPage();
+  return `<div class="app">${sidebarHtml()}<div class="main">${topbarHtml()}<div class="page">${
+    S.view === 'new'    ? newReviewPage() :
+    S.view === 'detail' ? detailPage()    : dashPage()
+  }</div></div></div>${S.modal ? notifyModal() : ''}`;
+}
+
+// ── LOGIN PAGE ───────────────────────────────────────────────────
+function loginPage() {
+  return `<div class="login-wrap">
+    <div class="login-left">
+      <div class="ll-deco">
+        <div class="ll-circle" style="width:400px;height:400px;top:-100px;right:-100px"></div>
+        <div class="ll-circle" style="width:250px;height:250px;bottom:-60px;left:-80px;opacity:.08"></div>
+      </div>
+      <div class="ll-content">
+        <div class="ll-mark"><svg width="20" height="20" fill="none" viewBox="0 0 16 16"><path d="M3 5h10M3 8h7M3 11h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div class="ll-title">Review together,<br/><em>ship faster.</em></div>
+        <p class="ll-desc">A shared workspace for your product team to post links, documents and ideas — with Slack notifications built in.</p>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <div class="lc-h">Who are you?</div>
+        <p class="lc-s">Pick your name from the list. Your session is saved — you won't need to do this again on this device.</p>
+        ${S.loginErr ? `<div class="login-err">${S.loginErr}</div>` : ''}
+        <div class="lfield">
+          <label>Your name</label>
+          <input id="l-name" placeholder="e.g. Priya Nair" autofocus/>
+        </div>
+        <div class="lfield">
+          <label>Work email</label>
+          <input id="l-email" type="email" placeholder="e.g. priya@company.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <div class="lfield">
+          <label>Role</label>
+          <select id="l-role">
+            <option>Product Manager</option>
+            <option>Designer</option>
+            <option>Engineer</option>
+            <option>Stakeholder</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="lfield">
+          <label>Your colour</label>
+          <div class="av-colors">
+            ${PAL.map((c, i) => `<div class="av-c ${i===0?'on':''}" style="background:${c}" onclick="pickColor(${i})">${i===0?'✓':''}</div>`).join('')}
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;margin-top:4px" onclick="doLogin()">Enter workspace →</button>
+        <p class="login-note">One-time setup per device. Your email helps teammates identify who to notify.</p>
+        <div class="admin-link"><a href="#" onclick="set({view:'setup'})">⚙ Admin: configure Slack</a></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── SETUP PAGE ───────────────────────────────────────────────────
+function setupPage() {
+  return `<div class="setup-wrap">
+    <div class="setup-card">
+      <h2>Slack Setup</h2>
+      <p>Done once by an admin. Everyone's logins and notifications go through the same bot — no one else needs to do anything.</p>
+      <div class="slack-box">
+        <p>
+          1. Go to <a href="https://api.slack.com/apps" target="_blank">api.slack.com/apps</a> → your app → <strong>Incoming Webhooks</strong> → turn on<br/>
+          2. Click <strong>Add New Webhook to Workspace</strong> → pick <code>#product-reviews</code><br/>
+          3. Copy the webhook URL (starts with <code>https://hooks.slack.com/services/…</code>)<br/>
+          4. Paste it below and save
+        </p>
+      </div>
+      <div class="sfield">
+        <label>Slack Incoming Webhook URL</label>
+        <input id="c-tok" value="${S.cfg.slackWebhook||''}" placeholder="https://hooks.slack.com/services/…"/>
+        <div class="sfield-hint">From your Slack app → Incoming Webhooks. Saved in your browser.</div>
+      </div>
+      <div class="sfield">
+        <label>Reviews channel (without #)</label>
+        <input id="c-chn" value="${S.cfg.slackChannel||'product-reviews'}" placeholder="product-reviews"/>
+      </div>
+
+      <div class="setup-footer">
+        <span style="font-size:12px;color:var(--ink3);cursor:pointer" onclick="set({view:S.user?'dashboard':'login'})">← Back</span>
+        <button class="btn btn-green" onclick="saveCfg()">Save →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────────
+function sidebarHtml() {
+  const total = S.reviews.length, urgent = S.reviews.filter(r => r.priority === 'high').length;
+  return `<div class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="sb-mark"><svg width="14" height="14" fill="none" viewBox="0 0 16 16"><path d="M3 5h10M3 8h7M3 11h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div><div class="sb-title">ReviewDesk</div><div class="sb-sub">Product team</div></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Workspace</div>
+      <div class="nav-it ${S.view==='dashboard'?'on':''}" onclick="set({view:'dashboard',detail:null,commentDraft:''})">
+        <span class="nav-ico">◈</span><span>All reviews ${total>0?`<span class="nav-badge">${total}</span>`:''}</span>
+      </div>
+      <div class="nav-it ${S.view==='new'?'on':''}" onclick="set({view:'new',selNotify:new Set(),newType:'link',priority:'medium',newFile:null,newFileData:null})">
+        <span class="nav-ico">＋</span><span>New review</span>
+      </div>
+      ${urgent>0?`<div class="nav-it" onclick="set({view:'dashboard',filter:'high'})"><span class="nav-ico" style="color:#E07070">●</span><span>Urgent <span class="nav-badge r">${urgent}</span></span></div>`:''}
+      ${S.teamMembers.length>0?`
+        <div class="nav-sec" style="margin-top:8px">Team (${S.teamMembers.length})</div>
+        ${S.teamMembers.map(u=>`
+          <div class="nav-it" style="cursor:default;opacity:.75" title="${u.email||''}">
+            ${avEl(u.name,u.colorIdx,16)}<span style="font-size:12px">${u.name}</span>
+          </div>`).join('')}`:''}
+      <div class="nav-sec" style="margin-top:8px">Admin</div>
+      <div class="nav-it" onclick="set({view:'setup'})"><span class="nav-ico">⚙</span><span>Slack settings</span></div>
+    </nav>
+    <div class="sb-bot">
+      <div class="user-row">
+        ${avEl(S.user.name, S.user.colorIdx, 28)}
+        <div style="flex:1;min-width:0"><div class="u-name">${S.user.name}</div><div class="u-role">${S.user.role}</div></div>
+        <span class="change-u" onclick="DB.s('sess',null);set({user:null,view:'login'})" title="Switch user">↩</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── TOPBAR ───────────────────────────────────────────────────────
+function topbarHtml() {
+  const t = {dashboard:'All reviews',new:'New review',detail:'Review detail'};
+  const s = {dashboard:`${S.reviews.length} reviews · ${S.teamMembers.length} team members`,
+    new:'Post a link, document or description',detail:'Read, comment and notify via Slack'};
+  return `<div class="topbar">
+    <div><div class="tb-h">${t[S.view]||''}</div><div class="tb-s">${s[S.view]||''}</div></div>
+    ${S.view==='dashboard'?`<button class="btn btn-primary btn-sm" onclick="set({view:'new',selNotify:new Set(),newType:'link',priority:'medium',newFile:null,newFileData:null})">＋ New review</button>`:''}
+  </div>`;
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────
+function dashPage() {
+  let rs = S.reviews;
+  if (S.filter !== 'all') rs = rs.filter(r => r.type === S.filter || r.priority === S.filter);
+  const tc = Object.values(S.comments).reduce((a, c) => a + c.length, 0);
+  const mine = S.reviews.filter(r => r.authorName === S.user.name).length;
+  const urg  = S.reviews.filter(r => r.priority === 'high').length;
+  return `
+  <div class="stats-row">
+    <div class="stat"><div class="stat-v">${S.reviews.length}</div><div class="stat-l">Total reviews</div></div>
+    <div class="stat hi"><div class="stat-v">${mine}</div><div class="stat-l">My submissions</div></div>
+    <div class="stat"><div class="stat-v">${tc}</div><div class="stat-l">Comments</div></div>
+    <div class="stat ${urg>0?'hi':''}"><div class="stat-v">${urg}</div><div class="stat-l">Urgent</div></div>
+  </div>
+  <div class="filter-bar">
+    ${['all','link','doc','desc','high'].map(f=>`<button class="f-btn ${S.filter===f?'on':''}" onclick="set({filter:'${f}'})">${{all:'All',link:'🔗 Links',doc:'📄 Docs',desc:'📝 Notes',high:'🔴 Urgent'}[f]}</button>`).join('')}
+  </div>
+  ${rs.length===0
+    ?`<div class="empty"><div class="empty-icon">📋</div><div class="empty-h">No reviews yet</div><p class="empty-s"><a href="#" onclick="set({view:'new',selNotify:new Set(),newType:'link',priority:'medium',newFile:null,newFileData:null})" style="color:var(--green)">Post the first one →</a></p></div>`
+    :`<div class="cards-grid">${rs.map(rCard).join('')}</div>`}`;
+}
+
+function rCard(r) {
+  const cmts = (S.comments[r.id] || []).length;
+  const T = {link:{l:'Link',c:'chip-link',i:'🔗'},doc:{l:'Doc',c:'chip-doc',i:'📄'},desc:{l:'Note',c:'chip-desc',i:'📝'}};
+  const t = T[r.type]||T.desc;
+  return `<div class="rcard" onclick="set({view:'detail',detail:${r.id},commentDraft:''})">
+    <div class="rcard-top"><span class="chip ${t.c}">${t.i} ${t.l}</span><span class="prio-dot pd-${r.priority}"></span></div>
+    <div class="rcard-title">${r.title}</div>
+    ${(r.content||r.link)?`<div class="rcard-snip">${r.content||r.link}</div>`:''}
+    <div class="rcard-foot">${avEl(r.authorName,r.authorColor,18)}<span>${r.authorName}</span><span class="dot3"></span><span>${ts(r.createdAt)}</span>${cmts>0?`<div class="cmt-ct">💬 ${cmts}</div>`:''}</div>
+  </div>`;
+}
+
+// ── NEW REVIEW ───────────────────────────────────────────────────
+function newReviewPage() {
+  const type = S.newType;
+  const others = S.teamMembers.filter(u => u.email !== S.user?.email);
+  return `<div class="nr-wrap">
+  <div class="panel">
+    <div class="panel-h">Submission type</div>
+    <div class="ttabs">
+      <button class="ttab ${type==='link'?'on':''}" onclick="set({newType:'link'})">🔗 Link / URL</button>
+      <button class="ttab ${type==='doc'?'on':''}"  onclick="set({newType:'doc'})">📄 Document</button>
+      <button class="ttab ${type==='desc'?'on':''}" onclick="set({newType:'desc'})">📝 Description</button>
+    </div>
+    ${type==='link'?`
+      <div class="field"><label>URL</label><input id="nr-url" placeholder="https://…"/></div>
+      <div class="field"><label>Title</label><input id="nr-title" placeholder="e.g. Checkout redesign v3"/></div>
+      <div class="field"><label>Feedback needed (optional)</label><textarea id="nr-ctx" placeholder="What are you looking for?"></textarea></div>
+    `:type==='doc'?`
+      ${S.newFile
+        ?`<div class="file-chip">📄 ${S.newFile.name} <span style="font-size:10px;color:var(--ink3)">(${(S.newFile.size/1024).toFixed(0)} KB)</span><button onclick="set({newFile:null,newFileData:null})">×</button></div>`
+        :`<div class="upload-zone" onclick="document.getElementById('nrfile').click()"><div class="uz-ico">📁</div><div class="uz-t">Click to upload</div><div class="uz-s">PDF, image, DOCX, or any file</div></div>
+         <input type="file" id="nrfile" style="display:none" onchange="onFile(this)"/>`}
+      <div class="field" style="margin-top:12px"><label>Title</label><input id="nr-dtitle" value="${S.newFile?.name||''}" placeholder="e.g. Spec v3"/></div>
+      <div class="field"><label>Feedback needed (optional)</label><textarea id="nr-ctx" placeholder="What are you looking for?"></textarea></div>
+    `:`
+      <div class="field"><label>Title</label><input id="nr-wtitle" placeholder="e.g. Q3 roadmap priorities"/></div>
+      <div class="field"><label>Description</label><textarea id="nr-wbody" style="min-height:120px" placeholder="Write your review request…"></textarea></div>
+    `}
+  </div>
+  <div class="panel">
+    <div class="panel-h">Priority</div>
+    <div class="prio-row">
+      <button class="pbtn ${S.priority==='low'?'p-low':''}"     onclick="set({priority:'low'})">🟢 Low</button>
+      <button class="pbtn ${S.priority==='medium'?'p-medium':''}" onclick="set({priority:'medium'})">🟡 Medium</button>
+      <button class="pbtn ${S.priority==='high'?'p-high':''}"   onclick="set({priority:'high'})">🔴 Urgent</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-h">Notify via Slack</div>
+    <p style="font-size:12px;color:var(--ink3);margin-bottom:12px">Who should be pinged in <strong>#${S.cfg.slackChannel||'product-reviews'}</strong>?</p>
+    ${S.teamLoading
+      ?`<div class="loading-team">⟳ Loading team from Slack…</div>`
+      :others.length===0
+        ?`<p style="font-size:12px;color:var(--ink3);font-style:italic">No other teammates yet — they appear here once they log into the portal.</p>`
+        :`<div class="team-grid">${others.map(u=>`
+          <div class="tm ${S.selNotify.has(u.name)?'on':''}" onclick="togNotify('${u.name}')">
+            ${avEl(u.name,u.colorIdx,24)}
+            <div style="flex:1;min-width:0"><div class="tm-name">${u.name}</div><div class="tm-role">${u.role}</div></div>
+            ${S.selNotify.has(u.name)?`<span class="tm-chk">✓</span>`:''}
+          </div>`).join('')}
+        </div>
+        <div class="sel-all" onclick="selAll()">${S.selNotify.size===others.length?'☑ Deselect all':'☐ Select all'}</div>`}
+  </div>
+  <div class="act-row">
+    <button class="btn btn-ghost" onclick="set({view:'dashboard'})">Cancel</button>
+    <button class="btn btn-primary" onclick="submitReview()">Post review →</button>
+  </div>
+  </div>`;
+}
+
+// ── DETAIL ───────────────────────────────────────────────────────
+function detailPage() {
+  const r = S.reviews.find(x => x.id === S.detail); if (!r) return '<p>Not found</p>';
+  const cmts = S.comments[r.id] || [];
+  const prioLabel = {low:'🟢 Low',medium:'🟡 Medium',high:'🔴 Urgent'}[r.priority];
+  return `
+  <div class="back" onclick="set({view:'dashboard',detail:null,commentDraft:''})">← All reviews</div>
+  <div class="detail-grid">
+    <div><div class="viewer">
+      <div class="v-head">
+        <div class="chip ${{link:'chip-link',doc:'chip-doc',desc:'chip-desc'}[r.type]}" style="margin-bottom:9px">${{link:'🔗 Link',doc:'📄 Document',desc:'📝 Note'}[r.type]}</div>
+        <h2 class="v-title">${r.title}</h2>
+        <div class="v-meta">
+          ${avEl(r.authorName,r.authorColor,18)}<span>${r.authorName}</span>
+          <span class="dot3"></span><span>${ts(r.createdAt)}</span>
+          <span class="dot3"></span><span>${prioLabel}</span>
+          <button class="btn btn-slack btn-sm" style="margin-left:auto" onclick="openNotify(S.reviews.find(x=>x.id===${r.id}))">💬 Notify Slack</button>
+        </div>
+      </div>
+      <div class="v-body">
+        ${r.link?`<a class="link-card" href="${r.link}" target="_blank"><span style="font-size:18px">🔗</span><div class="link-url">${r.link}</div></a>`:''}
+        ${r.fileData&&r.fileMime?.startsWith('image/')?`<img src="${r.fileData}" class="img-prev" alt="${r.fileName}"/>`:''}
+        ${r.fileData&&r.fileMime==='application/pdf'?`<div class="pdf-wrap"><div class="pdf-bar">📄 ${r.fileName}</div><div class="pdf-pages" id="pdfwrap"><p style="padding:14px;font-size:12px;color:var(--ink3)">Loading…</p></div></div>`:''}
+        ${r.fileName&&!r.fileData?`<div class="doc-ph"><span style="font-size:28px">📄</span><p style="font-size:12px">${r.fileName}</p></div>`:''}
+        ${r.content?`<div class="desc-body">${r.content}</div>`:''}
+      </div>
+    </div></div>
+    <div><div class="cmts-panel">
+      <div class="cp-head"><div class="cp-title">Comments</div><span class="cp-ct">${cmts.length}</span></div>
+      <div class="cmts-list">
+        ${cmts.length===0?`<div class="no-cmts">No comments yet.<br/>Be the first to respond.</div>`:
+        cmts.map(c=>`<div class="cmt">
+          <div class="cmt-head">${avEl(c.authorName,c.authorColor,19)}<span class="cmt-author">${c.authorName}</span><span class="cmt-time">${ts(c.createdAt)}</span></div>
+          <div class="cmt-text">${c.text}</div>
+        </div>`).join('')}
+      </div>
+      <div class="composer">
+        <textarea placeholder="Write a comment…" oninput="S.commentDraft=this.value">${S.commentDraft}</textarea>
+        <div class="composer-foot"><button class="btn btn-primary btn-sm" onclick="postCmt(${r.id})">Post</button></div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+// ── NOTIFY MODAL ─────────────────────────────────────────────────
+function notifyModal() {
+  const r = S.modal; if (!r) return '';
+  const others = S.teamMembers.filter(u => u.name !== S.user?.name);
+  const names = [...S.selModal].join(', ');
+  const [st, sm] = S.notifyStatus ? S.notifyStatus.split(/:(.+)/) : ['', ''];
+  return `<div class="overlay" onclick="if(event.target===this)set({modal:null,notifyStatus:''})">
+  <div class="modal">
+    <div class="modal-h">Notify on Slack</div>
+    <p class="modal-sub">Posts to <strong>#${S.cfg.slackChannel||'product-reviews'}</strong> and tags the selected teammates by name.</p>
+    <div class="slack-prev">
+      <strong>#${S.cfg.slackChannel||'product-reviews'}</strong><br/>
+      📋 New post from <strong>${r.authorName}</strong><br/>
+      <strong>${r.title}</strong><br/>
+      ${r.link?`🔗 ${r.link}<br/>`:''}${r.fileName?`📄 ${r.fileName}<br/>`:''}
+      Priority: ${{low:'🟢 Low',medium:'🟡 Medium',high:'🔴 Urgent'}[r.priority]}<br/>
+      👋 Notifying: ${[...S.selModal].map(e=>S.teamMembers.find(u=>u.email===e)?.name||e).join(', ')||'—'}
+    </div>
+    ${others.length===0
+      ?`<p style="font-size:12px;color:var(--ink3)">No other team members yet.</p>`
+      :`<div class="chk-list">${others.map(u=>`
+        <div class="ci ${S.selModal.has(u.email)?'on':''}" onclick="togModal('${u.email}')">
+          ${avEl(u.name,u.colorIdx,22)}
+          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${u.name}</div><div style="font-size:10px;color:var(--ink3)">${u.email}</div></div>
+          <span class="ci-chk">${S.selModal.has(u.email)?'✓':''}</span>
+        </div>`).join('')}
+      </div>`}
+    ${sm?`<div class="status s-${st}">${{ok:'✓ ',err:'✗ ',info:'⟳ ',warn:'ℹ '}[st]||''}${sm}</div>`:''}
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="set({modal:null,notifyStatus:''})">Close</button>
+      <button class="btn btn-slack" onclick="sendSlack()">Post to Slack</button>
+    </div>
+  </div></div>`;
+}
+
+// ── AFTER RENDER ─────────────────────────────────────────────────
+function afterRender() {
+  if (S.view === 'detail' && S.detail) {
+    const r = S.reviews.find(x => x.id === S.detail);
+    if (r?.fileData && r?.fileMime === 'application/pdf') setTimeout(() => renderPDF(r.fileData), 80);
+  }
+}
+
+async function renderPDF(data) {
+  const wrap = document.getElementById('pdfwrap'); if (!wrap) return;
+  try {
+    if (typeof pdfjsLib === 'undefined') { wrap.innerHTML = '<p style="padding:14px;font-size:12px;color:var(--ink3)">PDF viewer unavailable</p>'; return; }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument(data).promise;
+    wrap.innerHTML = '';
+    for (let i = 1; i <= Math.min(pdf.numPages, 8); i++) {
+      const pg = await pdf.getPage(i);
+      const vp = pg.getViewport({ scale: 1.3 });
+      const c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height;
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      wrap.appendChild(c);
+    }
+  } catch (e) { wrap.innerHTML = `<p style="padding:14px;font-size:12px;color:var(--ink3)">${e.message}</p>`; }
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────
+boot(); render();
+</script>
+</body>
+</html>
